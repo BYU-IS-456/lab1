@@ -1,6 +1,6 @@
 # IS 456 Lab 1: Score, don't vibe
 
-Starter code for Lab 1. The instructions are at **<https://www.is456.com/labs/lab1/>**.
+Starter code for Lab 1. The instructions are at **<https://www.is456.com/labs/lab1.html>**.
 
 The short version, after Lab 0 works on your laptop:
 
