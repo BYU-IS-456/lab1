@@ -20,7 +20,7 @@ uv run check_setup.py
 | `prompt.md` | The system prompt. You improve it in Part 4 |
 | `triage.py` | Sends one case to the model and gets a structured decision back |
 | `score.py` | Runs your test set through the model and scores the results |
-| `tests/my_tests.csv` | Your test set. You fill it in during Part 2 |
+| `tests/my_tests.csv` | Your test set, with the case IDs filled in. You add the answers in Part 2 |
 | `runs.csv` | One row per scoring run, added by `score.py` |
 | `observations.md` | Your answers |
 

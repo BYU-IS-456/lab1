@@ -51,6 +51,8 @@ def load_my_tests() -> list[dict]:
         case_id = (row.get("id") or "").strip()
         decision = (row.get("expected_decision") or "").strip()
         reason = (row.get("expected_reason") or "").strip()
+        if case_id in cases and not decision and not reason:
+            continue  # not labelled yet; reported below
         if case_id not in cases:
             problems.append(f"line {line}: case id {case_id!r} doesn't exist (ids look like C-07)")
         elif case_id in seen:
