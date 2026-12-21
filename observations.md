@@ -14,7 +14,7 @@ Answer each question in a few sentences, under its heading. Paste output where i
 
 ## Part 2 — Write the test set first
 
-### 3. On how many of the ten cases did the two of you disagree? Pick one. Who was right, or is the policy unclear?
+### 3. On how many of the 20 cases did the two of you disagree? Pick one. Who was right, or is the policy unclear?
 
 
 ### 4. For a case where the policy is unclear, what should happen to it: fix the label, fix the policy, or drop the case? Why?

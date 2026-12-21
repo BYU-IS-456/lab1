@@ -26,6 +26,7 @@ from triage import ROOT, SYSTEM_PROMPT, Triage, add_facts, load_cases, triage
 
 TESTS = ROOT / "tests" / "my_tests.csv"
 RUNS = ROOT / "runs.csv"
+REQUIRED = [f"C-{n:02d}" for n in range(1, 21)]  # the test set: the first 20 cases
 DECISION_FOR = {  # each reason code belongs to exactly one decision
     "ok": "pay",
     "no_po": "hold",
@@ -62,14 +63,12 @@ def load_my_tests() -> list[dict]:
             tests.append({"case": cases[case_id], "decision": decision, "reason_code": reason})
         seen.add(case_id)
 
-    if len(tests) < 20:
-        problems.append(f"you have {len(tests)} valid cases; you need at least 20")
-    pays = sum(test["decision"] == "pay" for test in tests)
-    if pays < 5:
-        problems.append(f"you have {pays} pay cases; you need at least 5")
+    unlabelled = [case_id for case_id in REQUIRED if case_id not in seen]
+    if unlabelled:
+        problems.append("not labelled yet: " + ", ".join(unlabelled))
     missing = [reason for reason in DECISION_FOR if reason not in {test["reason_code"] for test in tests}]
-    if missing:
-        problems.append("no case yet for reason code: " + ", ".join(missing))
+    if missing and not problems:  # only meaningful once every case has a valid label
+        problems.append("each reason code fits at least one of these cases, but you never used: " + ", ".join(missing))
 
     if problems:
         print(f"Problems in {TESTS.relative_to(ROOT)}:")
