@@ -15,6 +15,7 @@ uv run check_setup.py
 | `config.py` | Reads the settings in `.env` |
 | `check_setup.py` | Checks your setup |
 | `cases/invoices.jsonl` | 40 invoice cases with no answers. You label the first 20, `C-01` to `C-20` |
+| `cases/label_check.json` | The instructor's labels for `C-01` to `C-20`, hashed, for `score.py --verify` |
 | `cases/holdout.jsonl` | 20 more cases with answers. Don't open it until Part 4 |
 | `data/policy.md` | Summit Ridge Outfitters' purchasing policy |
 | `prompt.md` | The system prompt. You improve it in Part 4 |

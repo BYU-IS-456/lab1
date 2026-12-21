@@ -1,6 +1,7 @@
 """Run every case in a test set through the model and score the results.
 
     uv run score.py --check                      # check tests/my_tests.csv, no model calls
+    uv run score.py --verify                     # after 2b: compare your labels with the instructor's
     uv run score.py --note "baseline"            # score your test set and log the run
     uv run score.py --facts --note "..."         # add values computed in Python to each case
     uv run score.py --think --note "..."         # let the model think first (slower)
@@ -13,6 +14,7 @@ Every scoring run adds a row to runs.csv.
 
 import argparse
 import csv
+import hashlib
 import json
 import sys
 import time
@@ -80,6 +82,27 @@ def load_my_tests() -> list[dict]:
     return tests
 
 
+def digest(case_id: str, field: str, value: str) -> str:
+    return hashlib.sha256(f"is456-lab1|{case_id}|{field}|{value}".encode()).hexdigest()[:16]
+
+
+def verify(tests: list[dict]) -> None:
+    """Say which labels differ from the instructor's, without saying what the instructor's are."""
+    check = json.loads((ROOT / "cases" / "label_check.json").read_text())
+    differ = []
+    for test in tests:
+        case_id = test["case"]["id"]
+        decision_digest, reason_digest = check[case_id]
+        if digest(case_id, "decision", test["decision"]) != decision_digest:
+            differ.append(f"{case_id}  different decision")
+        elif digest(case_id, "reason", test["reason_code"]) != reason_digest:
+            differ.append(f"{case_id}  same decision, different reason")
+    print(f"Your labels match the instructor's on {len(tests) - len(differ)} of {len(tests)} cases.")
+    if differ:
+        print("\n".join("  " + line for line in differ))
+        print("\nReread the policy for each one. The instructor's answers aren't shown: deciding is the exercise.")
+
+
 def load_holdout() -> list[dict]:
     tests = []
     for case in load_cases(ROOT / "cases" / "holdout.jsonl").values():
@@ -123,6 +146,7 @@ def load_answers(path: Path) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Score the model on a test set.")
     parser.add_argument("--check", action="store_true", help="check tests/my_tests.csv and stop")
+    parser.add_argument("--verify", action="store_true", help="after 2b: say which of your labels differ from the instructor's")
     parser.add_argument("--note", default="", help="what you changed, recorded in runs.csv")
     parser.add_argument("--facts", action="store_true", help="add values computed in Python to each case")
     parser.add_argument("--think", action="store_true", help="let the model think before it answers (slower)")
@@ -130,8 +154,13 @@ def main() -> None:
     parser.add_argument("--export", metavar="FILE", type=Path, help="write the prompt and cases to FILE and stop")
     parser.add_argument("--answers", metavar="FILE", type=Path, help="score answers pasted from a chat app")
     args = parser.parse_args()
+    if args.verify and args.holdout:
+        parser.error("--verify checks your test set; the holdout cases already carry their answers")
 
     tests = load_holdout() if args.holdout else load_my_tests()
+    if args.verify:
+        verify(tests)
+        return
     if args.check:
         print(f"{TESTS.relative_to(ROOT)} looks good: {len(tests)} cases, every reason code covered.")
         return
